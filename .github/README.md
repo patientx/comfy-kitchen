@@ -20,7 +20,7 @@ This builds a comfy-kitchen wheel with the HIP backend on your own PC, for your 
 - **Git**: https://git-scm.com/download/win
 - **Visual Studio 2022 Build Tools**: https://aka.ms/vs/17/release/vs_BuildTools.exe  
   Select **Desktop development with C++** and keep the **MSVC v143** toolset and a **Windows SDK** checked. Newer MSVC toolsets are not yet reliable with ROCm.
-- **Python 3.12**: https://www.python.org/downloads/windows/ (not needed if you use a portable environment such as comfyui-rocm's)
+- **Python 3.12, 3.13 or 3.14** (64-bit, not the free-threaded build): https://www.python.org/downloads/windows/ (not needed if you use a portable environment such as comfyui-rocm's)
 
 You do not need the AMD HIP SDK. The ROCm compiler comes from the Python packages in step 4. CMake and Ninja are installed there too.
 
@@ -56,7 +56,7 @@ set "SCRIPTS=D:\path\to\venv\Scripts"
 
 **C) You have neither: create a venv**
 
-Replace `gfx1030` with your target in both places.
+Replace `gfx1030` with your target in both places. If you installed Python 3.13 or 3.14, change `-3.12` to match.
 
 ```bat
 py -3.12 -m venv venv
