@@ -1,11 +1,17 @@
-## Build this fork for your AMD RDNA2 GPU (Windows)
+## Build this fork for your AMD RDNA2 (and select RDNA1) GPU (Windows)
 
 This builds a comfy-kitchen wheel with the HIP backend on your own PC, for your own GPU, and installs it into your Python environment. All commands are for **cmd.exe** (not PowerShell). Run them in one window, in order.
+
+*Only gfx1011 and gfx1012 are supported from the RDNA1 family.*
 
 ### 1. Find your GPU target
 
 | GPU | Target |
 |---|---|
+| **RDNA1** | |
+| Radeon Pro 5600M, Pro V520, BC-160 | `gfx1011` |
+| RX 5300 / 5500 / 5500 XT, Pro W5500 (untested) | `gfx1012` |
+| **RDNA2** | |
 | RX 6800 / 6800 XT / 6900 XT / 6950 XT, PRO W6800 | `gfx1030` |
 | RX 6700 / 6700 XT / 6750 XT | `gfx1031` |
 | RX 6600 / 6600 XT / 6650 XT, PRO W6600 | `gfx1032` |
@@ -93,10 +99,10 @@ set "COMFY_HIP_ARCHS=gfx1030"
 
 The wheel is written to `dist\`.
 
-**Building for all RDNA2 GPUs** is also possible (useful if you want to share the wheel). It takes longer. Use this line instead:
+**Building for all supported RDNA1/RDNA2 GPUs** is also possible (useful if you want to share the wheel). It takes longer. Use this line instead:
 
 ```bat
-set "COMFY_HIP_ARCHS=gfx1030;gfx1031;gfx1032;gfx1033;gfx1034;gfx1035;gfx1036"
+set "COMFY_HIP_ARCHS=gfx1011;gfx1012;gfx1030;gfx1031;gfx1032;gfx1033;gfx1034;gfx1035;gfx1036"
 ```
 
 ### 6. Install and check
