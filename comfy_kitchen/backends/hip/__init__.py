@@ -1017,6 +1017,9 @@ def int8_linear(
     tiled = weight_tiled or _use_tiled_int8(m, n, k, x.device)
 
     if k % 16 != 0:
+        if convrot or weight_tiled:
+            raise ValueError(f"int8_linear: K={k} is unaligned, no ConvRot/tiled support")
+        x2d = _apply_input_act(x2d, input_act, act_weight, input_act_eps)
         w_f = weight.to(device=x.device, dtype=out_dtype) * weight_scale.to(device=x.device, dtype=out_dtype).reshape(-1, 1)
         b_f = bias.to(device=x.device, dtype=out_dtype) if bias is not None else None
         y = torch.nn.functional.linear(x2d.to(out_dtype), w_f, b_f)
