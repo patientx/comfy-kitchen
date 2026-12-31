@@ -1016,9 +1016,14 @@ def int8_linear(
     n = weight.shape[0]
     tiled = weight_tiled or _use_tiled_int8(m, n, k, x.device)
 
-    # The WMMA K-step and the small-M GEMV both read a row 16 bytes at a time.
     if k % 16 != 0:
-        raise ValueError(f"int8_linear requires K divisible by 16, got {k}")
+        w_f = weight.to(device=x.device, dtype=out_dtype) * weight_scale.to(device=x.device, dtype=out_dtype).reshape(-1, 1)
+        b_f = bias.to(device=x.device, dtype=out_dtype) if bias is not None else None
+        y = torch.nn.functional.linear(x2d.to(out_dtype), w_f, b_f)
+        if residual is not None:
+            rs = residual_scale.to(device=x.device, dtype=out_dtype) if residual_scale is not None else 1.0
+            y = residual.to(device=x.device, dtype=out_dtype).reshape(-1, n) + rs * y
+        return y.reshape(*orig_shape[:-1], n)
 
     if convrot:
         if convrot_groupsize not in (16, 64, 256):
@@ -3915,7 +3920,7 @@ def _build_constraints(has_wmma: bool = True) -> dict:
         # K must be a multiple of 16 so a WMMA K-step never straddles a row end.
         "int8_linear": FunctionConstraints(
             params={
-                "x": ParamConstraint(dtypes=floats, shape_rules=(DivisibleBy(-1, 16),)),
+                "x": ParamConstraint(dtypes=floats, shape_rules=()),
                 "weight": ParamConstraint(dtypes=frozenset({torch.int8})),
                 "out_dtype": ParamConstraint(dtypes=out_floats),
             },
@@ -3923,7 +3928,7 @@ def _build_constraints(has_wmma: bool = True) -> dict:
         ),
         "int8_linear_tiled_weight": FunctionConstraints(
             params={
-                "x": ParamConstraint(dtypes=floats, shape_rules=(DivisibleBy(-1, 16),)),
+                "x": ParamConstraint(dtypes=floats, shape_rules=()),
                 "weight": ParamConstraint(dtypes=frozenset({torch.int8})),
                 "out_dtype": ParamConstraint(dtypes=floats),
             },
